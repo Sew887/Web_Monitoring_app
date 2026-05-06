@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  monitors  Monitor[]
+
+  @@map("users")
+}
+
+model Monitor {
+  id            String     @id @default(uuid())
+  url           String
+  userId        String     @map("user_id")
+  interval      Int        @default(60)
+  retryAttempts Int        @default(3) @map("retry_attempts")
+  currentStatus String     @default("UNKNOWN") @map("current_status")
+  lastCheckedAt DateTime?  @map("last_checked_at")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkLogs   CheckLog[]
+  alertEvents AlertEvent[]
+  incidents   Incident[]
+
+  @@map("monitors")
+}
+
+model Incident {
+  id        String    @id @default(uuid())
+  monitorId String    @map("monitor_id")
+  status    String    // OPEN | RESOLVED
+  startedAt DateTime  @default(now()) @map("started_at")
+  resolvedAt DateTime? @map("resolved_at")
+
+  monitor Monitor @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId])
+  @@map("incidents")
+}
+
+model CheckLog {
+  id          String   @id @default(uuid())
+  monitorId   String   @map("monitor_id")
+  status      Int      // HTTP status code, e.g. 200, 500, 0 (timeout)
+  responseMs  Int      @map("response_ms") // latency in milliseconds
+  createdAt   DateTime @default(now()) @map("created_at")
+  monitor     Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId])
+  @@map("check_logs")
+}
+
+model AlertEvent {
+  id        String   @id @default(uuid())
+  monitorId String   @map("monitor_id")
+  type      String   // "DISCORD", "EMAIL", "SMS"
+  status    String   // "UP", "DOWN"
+  message   String
+  createdAt DateTime @default(now()) @map("created_at")
+  monitor   Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId])
+  @@map("alert_events")
+}

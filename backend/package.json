@@ -1,0 +1,59 @@
+{
+  "name": "uptimeguard-backend",
+  "version": "1.0.0",
+  "description": "Production-ready REST API backend for UptimeGuard SaaS — Node.js, TypeScript, Express, PostgreSQL, Prisma",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "worker:dev": "tsx watch src/worker.ts",
+    "build": "tsc --project tsconfig.json",
+    "start": "node dist/index.js",
+    "worker:start": "node dist/worker.js",
+    "db:migrate": "node node_modules/prisma/build/index.js migrate dev",
+    "db:migrate:prod": "node node_modules/prisma/build/index.js migrate deploy",
+    "db:generate": "node node_modules/prisma/build/index.js generate",
+    "db:studio": "node node_modules/prisma/build/index.js studio",
+    "db:seed": "node --loader ts-node/esm prisma/seed.ts",
+    "db:reset": "node node_modules/prisma/build/index.js migrate reset",
+    "lint": "tsc --noEmit"
+  },
+  "prisma": {
+    "seed": "node --loader ts-node/esm prisma/seed.ts"
+  },
+  "keywords": [
+    "uptime",
+    "monitoring",
+    "saas",
+    "express",
+    "typescript",
+    "prisma"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "axios": "^1.16.0",
+    "bullmq": "^5.76.5",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.10.1",
+    "morgan": "^1.10.1",
+    "socket.io": "^4.8.3",
+    "zod": "^4.4.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^25.6.0",
+    "@types/socket.io": "^3.0.1",
+    "prisma": "^5.22.0",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
+  }
+}
